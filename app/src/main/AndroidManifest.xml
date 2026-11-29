@@ -55,7 +55,7 @@
     </queries>
 
     <application
-        android:name=".EmuCoreRApp"
+        android:name=".GooseCoreApp"
         android:allowBackup="true"
         android:appCategory="game"
         android:banner="@drawable/tv_banner"
@@ -68,7 +68,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.EmuCoreR"
+        android:theme="@style/Theme.GooseCore"
         tools:ignore="UnusedAttribute">
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
@@ -81,13 +81,13 @@
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
             android:exported="true"
-            android:theme="@style/Theme.EmuCoreR.Splash">
+            android:theme="@style/Theme.GooseCore.Splash">
             <intent-filter>
-                <action android:name="com.sbro.emucorer.action.LAUNCH_GAME" />
+                <action android:name="com.goosecoree.goosecore.action.LAUNCH_GAME" />
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="emucorer" android:host="launch" />
+                <data android:scheme="goosecore" android:host="launch" />
             </intent-filter>
 
             <!-- Launcher frontends (Beacon, Daijisho, DIG, ES-DE, LaunchBox
@@ -163,7 +163,7 @@
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
             android:exported="true"
             android:screenOrientation="landscape"
-            android:theme="@style/Theme.EmuCoreR.Splash"
+            android:theme="@style/Theme.GooseCore.Splash"
             tools:ignore="DiscouragedApi">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
