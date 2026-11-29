@@ -65,7 +65,7 @@ val releaseSigningConfigured = listOf(
 ).all { it != null }
 
 android {
-    namespace = "com.goosecoree.goosecore"
+    namespace = "com.sbro.goosecore"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
