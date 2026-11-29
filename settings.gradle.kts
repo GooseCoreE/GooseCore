@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "EmuCoreR"
+rootProject.name = "GooseCore"
 include(":app")
 include(":native-ui:android")
