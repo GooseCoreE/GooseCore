@@ -28,22 +28,22 @@ fun sha256Hex(value: String): String = MessageDigest.getInstance("SHA-256")
     .digest(value.toByteArray(Charsets.UTF_8))
     .joinToString("") { byte -> "%02x".format(byte.toInt() and 0xFF) }
 
-val feedbackEndpoint = localProperty("emucorex.feedback.endpoint").orEmpty()
-val feedbackApiKey = localProperty("emucorex.feedback.apiKey").orEmpty()
-val emucorerCmakeVersion = "3.30.5"
-val emucorerNdkVersion = "29.0.14206865"
-val featureKey = localProperty("emucorex.features.key").orEmpty()
-val featureKeyDigest = localProperty("emucorex.features.key")
-    ?.let { sha256Hex("emucorex-features-v1:$it") }
+val feedbackEndpoint = localProperty("goosecorex.feedback.endpoint").orEmpty()
+val feedbackApiKey = localProperty("goosecorex.feedback.apiKey").orEmpty()
+val goosecoreCmakeVersion = "3.30.5"
+val goosecoreNdkVersion = "29.0.14206865"
+val featureKey = localProperty("goosecorex.features.key").orEmpty()
+val featureKeyDigest = localProperty("goosecorex.features.key")
+    ?.let { sha256Hex("goosecorex-features-v1:$it") }
     .orEmpty()
-val catalogWorkerUrl = localProperty("emucorex.catalog.workerUrl")
-    ?: "https://emucorex-catalog.kyivstar19971502.workers.dev"
-val multiplayerSignalingUrl = "https://emucorex-multiplayer.kyivstar19971502.workers.dev"
-val multiplayerClientCode = "ecx-mp-v1-7H4K9M2Q"
+val catalogWorkerUrl = localProperty("goosecorex.catalog.workerUrl")
+    ?: "https://goosecore-catalog.kyivstar19971502.workers.dev"
+val multiplayerSignalingUrl = "https://goosecore-multiplayer.kyivstar19971502.workers.dev"
+val multiplayerClientCode = "gcr-mp-v1-7H4K9M2Q"
 val discordApplicationId = "1536775623287115786"
 val discordSdkDirectory = (
-    providers.gradleProperty("emucorex.discord.sdkDir").orNull
-        ?: localProperty("emucorex.discord.sdkDir")
+    providers.gradleProperty("goosecorex.discord.sdkDir").orNull
+        ?: localProperty("goosecorex.discord.sdkDir")
         ?: providers.environmentVariable("DISCORD_SDK_DIR").orNull
     )
     ?.let(::file)
@@ -53,10 +53,10 @@ val discordSdkDirectory = (
             sdkDir.resolve("discord_partner_sdk.aar").isFile
     }
 
-val releaseStoreFilePath = localProperty("emucorex.release.storeFile")
-val releaseStorePassword = localProperty("emucorex.release.storePassword")
-val releaseKeyAlias = localProperty("emucorex.release.keyAlias")
-val releaseKeyPassword = localProperty("emucorex.release.keyPassword")
+val releaseStoreFilePath = localProperty("goosecorex.release.storeFile")
+val releaseStorePassword = localProperty("goosecorex.release.storePassword")
+val releaseKeyAlias = localProperty("goosecorex.release.keyAlias")
+val releaseKeyPassword = localProperty("goosecorex.release.keyPassword")
 val releaseSigningConfigured = listOf(
     releaseStoreFilePath,
     releaseStorePassword,
@@ -65,16 +65,16 @@ val releaseSigningConfigured = listOf(
 ).all { it != null }
 
 android {
-    namespace = "com.sbro.emucorer"
+    namespace = "com.goosecoree.goosecore"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
         }
     }
-    ndkVersion = emucorerNdkVersion
+    ndkVersion = goosecoreNdkVersion
 
     defaultConfig {
-        applicationId = "com.sbro.emucorer"
+        applicationId = "com.goosecoree.goosecore"
         minSdk = 26
         targetSdk = 37
         versionCode = 58
@@ -118,10 +118,6 @@ android {
 
     buildTypes {
         debug {
-            // The emulator core is performance-sensitive even when the
-            // Android frontend is debuggable. Keep symbols and assertions,
-            // but do not run the complete native machine at Clang's implicit
-            // -O0 when launching it from Android Studio.
             externalNativeBuild {
                 cmake {
                     cFlags += "-O3"
@@ -133,11 +129,6 @@ android {
             if (releaseSigningConfigured) {
                 signingConfig = signingConfigs.getByName("release")
             }
-            // AGP configures CMake with CMAKE_BUILD_TYPE=RelWithDebInfo, whose
-            // default flags are "-O2 -g -DNDEBUG" and are appended after any -O3
-            // given through cFlags/cppFlags, so that -O2 would win. Replace the
-            // RelWithDebInfo flags outright to keep symbols while compiling the
-            // emulator core at -O3 with ThinLTO (-flto=thin enabled in CMakeLists.txt).
             externalNativeBuild {
                 cmake {
                     arguments += listOf(
@@ -164,23 +155,17 @@ android {
     }
     testOptions {
         unitTests {
-            // AGP 9.5 creates a Compose Preview runfiles task for every variant and
-            // refuses to do so while Android resources are excluded from unit tests.
-            // Previews need the merged resources to resolve layout XML and theme
-            // attributes, so keep them available; without this the whole build fails
-            // at configuration time instead of at any preview-specific task.
             isIncludeAndroidResources = true
         }
     }
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
-            version = emucorerCmakeVersion
+            version = goosecoreCmakeVersion
         }
     }
     sourceSets {
         getByName("main") {
-            // Populated by the secondary 16 KiB core build below.
             jniLibs.directories.add(
                 layout.buildDirectory.dir("generated/page-size-jni-libs").get().asFile.absolutePath
             )
@@ -188,11 +173,6 @@ android {
     }
     packaging {
         jniLibs {
-            // Keep the shared libraries stored uncompressed in the APK and load
-            // them directly from the archive. Compressing them shaves ~22 MB off
-            // the download but makes the installer unpack every library into
-            // /data/app/.../lib, which doubles the on-device footprint and adds
-            // install-time work for a handful of megabytes.
             useLegacyPackaging = false
             pickFirsts += "**/libc++_shared.so"
             discordSdkDirectory?.let { pickFirsts += "**/libdiscord_partner_sdk.so" }
@@ -209,7 +189,7 @@ android {
     }
 }
 
-// ECR bakes the host page size into its fastmem implementation and code cache,
+// GCR bakes the host page size into its fastmem implementation and code cache,
 // so Android needs two native cores. AGP builds the normal 4 KiB core above; these tasks
 // build the 16 KiB core in an isolated CMake tree and expose it as generated jniLibs
 // before packaging, keeping the APK compatible with both page sizes.
@@ -218,42 +198,37 @@ val androidSdkPath = localProperty("sdk.dir")
     ?: providers.environmentVariable("ANDROID_HOME").orNull
     ?: error("Android SDK path is missing. Set sdk.dir in local.properties.")
 val androidSdkDirectory = file(androidSdkPath)
-val androidNdkDirectory = androidSdkDirectory.resolve("ndk/$emucorerNdkVersion")
+val androidNdkDirectory = androidSdkDirectory.resolve("ndk/$goosecoreNdkVersion")
 val hostExecutableSuffix = if (
     System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
 ) ".exe" else ""
 val cmakeExecutable = androidSdkDirectory.resolve(
-    "cmake/$emucorerCmakeVersion/bin/cmake$hostExecutableSuffix"
+    "cmake/$goosecoreCmakeVersion/bin/cmake$hostExecutableSuffix"
 )
 val ninjaExecutable = androidSdkDirectory.resolve(
-    "cmake/$emucorerCmakeVersion/bin/ninja$hostExecutableSuffix"
+    "cmake/$goosecoreCmakeVersion/bin/ninja$hostExecutableSuffix"
 )
 val secondary16kBuildDirectory = layout.buildDirectory.dir("native-secondary/16k/arm64-v8a")
 val secondary16kObjectDirectory = layout.buildDirectory.dir("native-secondary/16k/obj/arm64-v8a")
-val secondary16kCore = secondary16kObjectDirectory.map { it.file("libemucorer_jni_16k.so") }
-// ECR forces its own output into the CMake binary dir; the 16 KiB build
+val secondary16kCore = secondary16kObjectDirectory.map { it.file("libgoosecore_jni_16k.so") }
+// GCR forces its own output into the CMake binary dir; the 16 KiB build
 // renames the core library so both page-size variants can be packaged together.
-val secondary16kEcrCore =
-    secondary16kBuildDirectory.map { it.file("libecr_android_16k.so") }
+val secondary16kGcrCore =
+    secondary16kBuildDirectory.map { it.file("libgcr_android_16k.so") }
 val generated16kJniDirectory = layout.buildDirectory.dir("generated/page-size-jni-libs/arm64-v8a")
 
-val configureEmucorer16k = tasks.register<Exec>("configureEmucorer16k") {
+val configureGoosecore16k = tasks.register<Exec>("configureGoosecore16k") {
     group = "build"
     description = "Configures the secondary 16 KiB Android emulator core."
-    // Both configurations generate ECR version.h in the source tree, so
-    // they must not overlap. Match AGP's CMake configure task by type instead of
-    // by name: `tasks.matching { it.name.startsWith("configureCMake") }` realizes
-    // every task in the project, and realizing AGP's Compose Preview task fails
-    // the build for variants whose unit tests are off.
     mustRunAfter(tasks.withType(com.android.build.gradle.tasks.ExternalNativeBuildJsonTask::class.java))
     inputs.files(fileTree("src/main/cpp") {
         include("**/CMakeLists.txt", "**/*.cmake")
     })
-    inputs.files(fileTree("../../core/ecr") {
+    inputs.files(fileTree("../../core/gcr") {
         include("**/CMakeLists.txt", "**/*.cmake")
     })
-    inputs.property("cmakeVersion", emucorerCmakeVersion)
-    inputs.property("ndkVersion", emucorerNdkVersion)
+    inputs.property("cmakeVersion", goosecoreCmakeVersion)
+    inputs.property("ndkVersion", goosecoreNdkVersion)
     inputs.property("androidSdkPath", androidSdkDirectory.absolutePath)
     outputs.file(secondary16kBuildDirectory.map { it.file("CMakeCache.txt") })
 
@@ -280,26 +255,24 @@ val configureEmucorer16k = tasks.register<Exec>("configureEmucorer16k") {
         "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
         "-DCMAKE_C_FLAGS_RELWITHDEBINFO=-O3 -g -DNDEBUG",
         "-DCMAKE_CXX_FLAGS_RELWITHDEBINFO=-O3 -g -DNDEBUG",
-        "-DEMUCORER_HOST_PAGE_SIZE=16384",
-        "-DEMUCORER_NATIVE_LIBRARY_NAME=emucorer_jni_16k"
+        "-DGOOSECORE_HOST_PAGE_SIZE=16384",
+        "-DGOOSECORE_NATIVE_LIBRARY_NAME=goosecore_jni_16k"
     )
 }
 
-val buildEmucorer16k = tasks.register<Exec>("buildEmucorer16k") {
+val buildGoosecore16k = tasks.register<Exec>("buildGoosecore16k") {
     group = "build"
     description = "Builds the secondary 16 KiB Android emulator core."
-    dependsOn(configureEmucorer16k)
+    dependsOn(configureGoosecore16k)
     outputs.file(secondary16kCore)
-    outputs.file(secondary16kEcrCore)
+    outputs.file(secondary16kGcrCore)
     outputs.upToDateWhen { false }
     commandLine(
         cmakeExecutable.absolutePath,
         "--build", secondary16kBuildDirectory.get().asFile.absolutePath,
-        "--target", "emucorer_jni"
+        "--target", "goosecore_jni"
     )
     doLast {
-        // Read through the task outputs so the action does not capture any build
-        // script objects (the configuration cache forbids that).
         val missing = outputs.files.files.filterNot { it.isFile }
         check(missing.isEmpty()) {
             "The 16 KiB emulator outputs were not produced: $missing"
@@ -307,16 +280,16 @@ val buildEmucorer16k = tasks.register<Exec>("buildEmucorer16k") {
     }
 }
 
-val stageEmucorer16k = tasks.register<Copy>("stageEmucorer16k") {
+val stageGoosecore16k = tasks.register<Copy>("stageGoosecore16k") {
     group = "build"
     description = "Stages the 16 KiB core for standard APK and AAB packaging."
-    dependsOn(buildEmucorer16k)
-    from(secondary16kCore, secondary16kEcrCore)
+    dependsOn(buildGoosecore16k)
+    from(secondary16kCore, secondary16kGcrCore)
     into(generated16kJniDirectory)
 }
 
 tasks.matching { it.name == "mergeReleaseJniLibFolders" || it.name == "mergeDebugJniLibFolders" }.configureEach {
-    dependsOn(stageEmucorer16k)
+    dependsOn(stageGoosecore16k)
 }
 
 dependencies {
@@ -363,8 +336,6 @@ dependencies {
     implementation(libs.firebase.auth)
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
-    // Real org.json on the JVM unit-test classpath; the android.jar stub would
-    // throw "not mocked" for the per-game profile serialization tests.
     testImplementation(libs.json)
     androidTestImplementation(composeBom)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
