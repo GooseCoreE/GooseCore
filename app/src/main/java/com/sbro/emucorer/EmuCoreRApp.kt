@@ -1,28 +1,28 @@
-package com.sbro.emucorer
+package com.goosecoree.goosecore
 
 import android.app.ActivityManager
 import android.app.Application
 import android.os.Build
 import android.os.Process
-import com.sbro.emucorer.core.AppAnalytics
-import com.sbro.emucorer.core.AppIconManager
-import com.sbro.emucorer.core.BackupSessionGate
-import com.sbro.emucorer.core.CrashLogger
-import com.sbro.emucorer.core.EmulatorBridge
-import com.sbro.emucorer.core.FeatureGate
-import com.sbro.emucorer.data.AppPreferences
-import com.sbro.emucorer.data.RemoteContentCatalogRepository
-import com.sbro.emucorer.data.drive.DriveBackupArchive
-import com.sbro.emucorer.data.drive.DriveBackupException
-import com.sbro.emucorer.data.drive.DriveBackupWork
-import com.sbro.emucorer.discord.DiscordIntegration
+import com.goosecoree.goosecore.core.AppAnalytics
+import com.goosecoree.goosecore.core.AppIconManager
+import com.goosecoree.goosecore.core.BackupSessionGate
+import com.goosecoree.goosecore.core.CrashLogger
+import com.goosecoree.goosecore.core.EmulatorBridge
+import com.goosecoree.goosecore.core.FeatureGate
+import com.goosecoree.goosecore.data.AppPreferences
+import com.goosecoree.goosecore.data.RemoteContentCatalogRepository
+import com.goosecoree.goosecore.data.drive.DriveBackupArchive
+import com.goosecoree.goosecore.data.drive.DriveBackupException
+import com.goosecoree.goosecore.data.drive.DriveBackupWork
+import com.goosecoree.goosecore.discord.DiscordIntegration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-class EmuCoreRApp : Application() {
+class GooseCoreApp : Application() {
     internal val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
@@ -40,7 +40,7 @@ class EmuCoreRApp : Application() {
         CrashLogger.init(this)
         AppAnalytics.initialize(this)
         if (DriveBackupArchive.hasPendingRecovery(this)) applicationScope.launch {
-            try { BackupSessionGate.whileStopped { DriveBackupArchive(this@EmuCoreRApp).recoverPending() } }
+            try { BackupSessionGate.whileStopped { DriveBackupArchive(this@GooseCoreApp).recoverPending() } }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (error: Exception) {
                 // VM startup performs the same recovery under the gate before it can open cards.
@@ -58,13 +58,13 @@ class EmuCoreRApp : Application() {
         if (FeatureGate.isEnabled(this)) {
             applicationScope.launch {
                 try {
-                    val repository = RemoteContentCatalogRepository(this@EmuCoreRApp)
+                    val repository = RemoteContentCatalogRepository(this@GooseCoreApp)
                     repository.loadCheatCatalog()
                     repository.loadTextureCatalog()
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    android.util.Log.w("EmuCoreR", "Catalog prefetch failed", error)
+                    android.util.Log.w("GooseCore", "Catalog prefetch failed", error)
                 }
             }
         }
