@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.EmuCoreR.Splash" parent="Theme.SplashScreen">
+    <style name="Theme.GooseCore.Splash" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
-        <item name="postSplashScreenTheme">@style/Theme.EmuCoreR</item>
+        <item name="postSplashScreenTheme">@style/Theme.GooseCore</item>
     </style>
 
-    <style name="Theme.EmuCoreR.Splash.Pro" parent="Theme.SplashScreen">
+    <style name="Theme.GooseCore.Splash.Pro" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_pro</item>
-        <item name="postSplashScreenTheme">@style/Theme.EmuCoreR</item>
+        <item name="postSplashScreenTheme">@style/Theme.GooseCore</item>
     </style>
 
-    <style name="Theme.EmuCoreR" parent="Theme.EmuCoreR.Base" />
+    <style name="Theme.GooseCore" parent="Theme.GooseCore.Base" />
 
-    <style name="Theme.EmuCoreR.Base" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.GooseCore.Base" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowFullscreen">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
